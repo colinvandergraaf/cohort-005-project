@@ -72,6 +72,8 @@ async function seed() {
 
   // Drop and recreate tables for a clean seed
   sqlite.exec(`
+    DROP TABLE IF EXISTS bookmarks;
+    DROP TABLE IF EXISTS notes;
     DROP TABLE IF EXISTS comments;
     DROP TABLE IF EXISTS course_ratings;
     DROP TABLE IF EXISTS video_watch_events;
@@ -1867,6 +1869,40 @@ This course is still in draft while the cluster examples are rewritten against t
     .run();
 
   console.log(`Created ${countRows(schema.courseRatings)} course ratings.`);
+
+  // ─── Bookmarks and Notes ───
+  // Private to the Student who made them, so they only ever show on that
+  // Student's own Lesson pages and Saved page. Only enrolled students save.
+  db.insert(schema.bookmarks)
+    .values([
+      { userId: students[0].id, lessonId: course1LessonIds[2], createdAt: daysAgo(28) },
+      { userId: students[0].id, lessonId: course2LessonIds[1], createdAt: daysAgo(12) },
+      { userId: students[2].id, lessonId: course1LessonIds[4], createdAt: daysAgo(20) },
+    ])
+    .run();
+
+  db.insert(schema.notes)
+    .values([
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[2],
+        body: "Use `npx tsc`, not a global install.\nPinned to the project version.",
+        createdAt: daysAgo(29),
+        updatedAt: daysAgo(27),
+      },
+      {
+        userId: students[0].id,
+        lessonId: course2LessonIds[1],
+        body: "Rewatch the second half before the quiz.",
+        createdAt: daysAgo(12),
+        updatedAt: daysAgo(12),
+      },
+    ])
+    .run();
+
+  console.log(
+    `Created ${countRows(schema.bookmarks)} bookmarks and ${countRows(schema.notes)} notes.`
+  );
 
   // ─── Lesson Comments ───
   // Covers every state the Q&A feature can be in, so the instructor queue and

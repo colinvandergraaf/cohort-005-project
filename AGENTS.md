@@ -7,7 +7,11 @@ Do these checks in this order before you report a change to `app/` as complete:
 3. `npm run test`
 4. `npm run test:mutation`
 
-Or run the first three with `npm run check`.
+Or run the first three with `npm run check`, which also runs every check the
+pre-commit hook does over the whole branch.
+
+The pre-commit hook refuses any file over 5000 tokens, including one you only
+touched, so editing a large file means splitting it in the same change.
 
 `npm run lint:oxlint` lints the whole repository with oxlint (`.oxlintrc.json`).
 
@@ -19,7 +23,7 @@ agent-browser lets you drive a real browser through the app from the
 terminal: open a page, click, and read the DOM back. Use it to check a change
 that `typecheck` and `test` cannot see, and to answer a question about the
 page yourself rather than asking the person you are working for. See
-`docs/agents/agent-browser.md`.
+`docs/agents/agent-browser.md`, which also says how to sign in as a seeded user.
 
 ## When something breaks
 

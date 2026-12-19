@@ -41,3 +41,6 @@ stryker.log
 
 # Emails written locally instead of sent
 .outbox/
+
+# scripts/lint-strict.js writes this for the length of one run
+/.oxlintrc.strict.json

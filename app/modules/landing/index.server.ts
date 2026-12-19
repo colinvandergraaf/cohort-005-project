@@ -5,6 +5,7 @@ export type {
   CatalogueStats,
   Landing,
   LandingCourse,
+  Spotlight,
   SpotlightLesson,
 } from "./lib/landing";
 
@@ -12,12 +13,13 @@ export type {
 export function createLanding(database: Db) {
   return {
     /**
-     * The published catalogue's figures, its newest courses (each with its
-     * lesson count), and the opening lessons of the newest one. Only
-     * published courses count. Empty catalogue: zeros and empty lists.
+     * The published catalogue's figures, its three newest courses (each with
+     * its lesson count), and a spotlight on the newest one with its first four
+     * lessons. Only published courses count. Empty catalogue: zeros, an empty
+     * list and no spotlight.
      */
     get() {
-      return getLanding(database, { courseLimit: 3, spotlightLessonLimit: 4 });
+      return getLanding(database);
     },
   };
 }

@@ -16,7 +16,6 @@ export type CatalogueStats = {
   courses: number;
   lessons: number;
   instructors: number;
-  categories: number;
 };
 
 export type LandingCourse = {
@@ -30,14 +29,20 @@ export type LandingCourse = {
   lessonCount: number;
 };
 
+export type SpotlightLesson = { id: number; title: string };
+
+/** The newest course, with its first lessons in the order a learner meets them. */
+export type Spotlight = { course: LandingCourse; lessons: SpotlightLesson[] };
+
 export type Landing = {
   stats: CatalogueStats;
   newestCourses: LandingCourse[];
-  /** The first lessons of the newest course, in the order a learner meets them. */
-  spotlightLessons: SpotlightLesson[];
+  /** Null when no course is published. */
+  spotlight: Spotlight | null;
 };
 
-export type SpotlightLesson = { id: number; title: string };
+const NEWEST_COURSE_LIMIT = 3;
+const SPOTLIGHT_LESSON_LIMIT = 4;
 
 const isPublished = eq(courses.status, CourseStatus.Published);
 
@@ -46,11 +51,10 @@ function getStats(db: Db): CatalogueStats {
     .select({
       courses: countDistinct(courses.id),
       instructors: countDistinct(courses.instructorId),
-      categories: countDistinct(courses.categoryId),
     })
     .from(courses)
     .where(isPublished)
-    .get() ?? { courses: 0, instructors: 0, categories: 0 };
+    .get() ?? { courses: 0, instructors: 0 };
 
   const lessonTotal = db
     .select({ lessons: count(lessons.id) })
@@ -114,19 +118,17 @@ function getFirstLessons(db: Db, courseId: number, limit: number) {
     .all();
 }
 
-export type LandingOptions = {
-  courseLimit: number;
-  spotlightLessonLimit: number;
-};
-
-export function getLanding(db: Db, options: LandingOptions): Landing {
-  const newestCourses = getNewestCourses(db, options.courseLimit);
-  const spotlight = newestCourses[0];
+export function getLanding(db: Db): Landing {
+  const newestCourses = getNewestCourses(db, NEWEST_COURSE_LIMIT);
+  const newest = newestCourses[0];
   return {
     stats: getStats(db),
     newestCourses,
-    spotlightLessons: spotlight
-      ? getFirstLessons(db, spotlight.id, options.spotlightLessonLimit)
-      : [],
+    spotlight: newest
+      ? {
+          course: newest,
+          lessons: getFirstLessons(db, newest.id, SPOTLIGHT_LESSON_LIMIT),
+        }
+      : null,
   };
 }

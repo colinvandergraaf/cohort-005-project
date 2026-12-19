@@ -1,14 +1,14 @@
 import { Link } from "react-router";
 import { PlayCircle, Sparkles } from "lucide-react";
 import { CourseImage } from "~/components/course-image";
+import { plural } from "~/lib/plural";
 import type {
-  LandingCourse,
+  Spotlight,
   SpotlightLesson,
 } from "~/modules/landing/index.server";
 
-type SpotlightCardProps = { course: LandingCourse; lessons: SpotlightLesson[] };
-
-export function SpotlightCard({ course, lessons }: SpotlightCardProps) {
+export function SpotlightCard({ spotlight }: { spotlight: Spotlight }) {
+  const { course, lessons } = spotlight;
   return (
     <Link
       to={`/courses/${course.slug}`}
@@ -34,7 +34,7 @@ export function SpotlightCard({ course, lessons }: SpotlightCardProps) {
         </h2>
         {lessons.length > 0 && <LessonList lessons={lessons} />}
         <p className="mt-4 text-sm text-muted-foreground">
-          {course.lessonCount} lessons · start whenever you like
+          {plural(course.lessonCount, "lesson")} · start whenever you like
         </p>
       </div>
     </Link>

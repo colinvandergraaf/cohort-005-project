@@ -46,19 +46,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { stats, newestCourses, spotlightLessons, currentUser } = loaderData;
+  const { stats, newestCourses, spotlight, currentUser } = loaderData;
   const signedIn = currentUser !== null;
 
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader signedIn={signedIn} />
       <main>
-        <Hero
-          stats={stats}
-          spotlight={newestCourses[0]}
-          spotlightLessons={spotlightLessons}
-          signedIn={signedIn}
-        />
+        <Hero stats={stats} spotlight={spotlight} signedIn={signedIn} />
         <Features />
         <NewestCourses courses={newestCourses} />
         <ClosingCallToAction signedIn={signedIn} />

@@ -1,40 +1,35 @@
 import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { Button } from "~/components/ui/button";
-import type {
-  CatalogueStats,
-  LandingCourse,
-  SpotlightLesson,
-} from "~/modules/landing/index.server";
+import { pluralNoun } from "~/lib/plural";
+import { cn } from "~/lib/utils";
+import type { CatalogueStats, Spotlight } from "~/modules/landing/index.server";
 import { SpotlightCard } from "./spotlight-card";
 
 type HeroProps = {
   stats: CatalogueStats;
-  spotlight: LandingCourse | undefined;
-  spotlightLessons: SpotlightLesson[];
+  spotlight: Spotlight | null;
   signedIn: boolean;
 };
 
-export function Hero({
-  stats,
-  spotlight,
-  spotlightLessons,
-  signedIn,
-}: HeroProps) {
+export function Hero({ stats, spotlight, signedIn }: HeroProps) {
   return (
     <section className="relative isolate overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_15%_0%,color-mix(in_oklch,var(--chart-1)_18%,transparent),transparent),radial-gradient(ellipse_50%_40%_at_90%_30%,color-mix(in_oklch,var(--chart-2)_14%,transparent),transparent)]"
       />
-      <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pt-20 pb-24 lg:grid-cols-[1.15fr_1fr] lg:pt-28">
+      <div
+        className={cn(
+          "mx-auto grid max-w-6xl items-center gap-14 px-6 pt-20 pb-24 lg:pt-28",
+          spotlight && "lg:grid-cols-[1.15fr_1fr]"
+        )}
+      >
         <div>
           <HeroCopy signedIn={signedIn} />
           <StatRow stats={stats} />
         </div>
-        {spotlight && (
-          <SpotlightCard course={spotlight} lessons={spotlightLessons} />
-        )}
+        {spotlight && <SpotlightCard spotlight={spotlight} />}
       </div>
     </section>
   );
@@ -79,22 +74,19 @@ function HeroCopy({ signedIn }: { signedIn: boolean }) {
 
 function StatRow({ stats }: { stats: CatalogueStats }) {
   const items = [
-    { value: stats.courses, label: stats.courses === 1 ? "course" : "courses" },
-    { value: stats.lessons, label: stats.lessons === 1 ? "lesson" : "lessons" },
-    {
-      value: stats.instructors,
-      label: stats.instructors === 1 ? "instructor" : "instructors",
-    },
+    { value: stats.courses, noun: "course" },
+    { value: stats.lessons, noun: "lesson" },
+    { value: stats.instructors, noun: "instructor" },
   ];
   return (
     <dl className="mt-14 flex flex-wrap gap-x-10 gap-y-4 border-t border-border pt-8">
       {items.map((item) => (
-        <div key={item.label}>
-          <dt className="sr-only">{item.label}</dt>
+        <div key={item.noun}>
+          <dt className="sr-only">{pluralNoun(item.value, item.noun)}</dt>
           <dd className="text-3xl font-bold tabular-nums tracking-tight">
             {item.value}
             <span className="ml-2 text-sm font-medium text-muted-foreground">
-              {item.label}
+              {pluralNoun(item.value, item.noun)}
             </span>
           </dd>
         </div>

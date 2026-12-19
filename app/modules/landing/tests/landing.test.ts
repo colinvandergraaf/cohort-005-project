@@ -93,13 +93,13 @@ function getLanding() {
 describe("landing", () => {
   it("returns zeros and empty lists for an empty catalogue", () => {
     expect(getLanding()).toEqual({
-      stats: { courses: 0, lessons: 0, instructors: 0, categories: 0 },
+      stats: { courses: 0, lessons: 0, instructors: 0 },
       newestCourses: [],
-      spotlightLessons: [],
+      spotlight: null,
     });
   });
 
-  it("counts only published courses, and only their lessons, instructors and categories", () => {
+  it("counts only published courses, and only their lessons and instructors", () => {
     const otherInstructor = addInstructor("Marcus Johnson");
     const otherCategory = addCategory("Design");
     const published = addCourse({ title: "A", createdAt: "2026-01-01" });
@@ -128,7 +128,6 @@ describe("landing", () => {
       courses: 2,
       lessons: 3,
       instructors: 2,
-      categories: 1,
     });
   });
 
@@ -196,8 +195,13 @@ describe("landing", () => {
     addLessons(second, ["Routing", "Middleware", "Deploying"]);
     addLessons(first, ["Welcome", "Setup"]);
 
-    expect(getLanding().spotlightLessons.map((lesson) => lesson.title)).toEqual(
-      ["Welcome", "Setup", "Routing", "Middleware"]
-    );
+    const spotlight = getLanding().spotlight;
+    expect(spotlight?.course.title).toBe("Newest");
+    expect(spotlight?.lessons.map((lesson) => lesson.title)).toEqual([
+      "Welcome",
+      "Setup",
+      "Routing",
+      "Middleware",
+    ]);
   });
 });

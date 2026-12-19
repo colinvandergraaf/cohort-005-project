@@ -36,6 +36,18 @@ covering what the page shows. `npm run lint:boundaries` enforces this for the
 instructor analytics route only; apply it to every other module by hand. See
 [app/modules/README.md](./app/modules/README.md).
 
+## A module takes its database as an argument
+
+A module's functions receive the `db` (`createCoursePermissions(db)`), so its
+tests run against `createTestDb()`. A module that imports the app's database
+directly cannot be tested, and its mutants all survive.
+
+## Moved code meets the standards
+
+Code moved or split into a new file is new code. It meets every rule here and
+every lint rule, whatever the file it came from got away with. Moving is the
+cheapest moment to fix it: the diff already touches every line.
+
 ## Arrange tests through the module under test
 
 Test setup calls the module's own functions. When the function you need does

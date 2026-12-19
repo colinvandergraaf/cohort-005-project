@@ -11,21 +11,30 @@ Leave the human reviewer as little as possible. Fix every finding you can on
 `{{BRANCH}}`, and commit each fix through the pre-commit hook. The workflow
 pushes your commits. Leave `.github/` untouched.
 
-Every finding you leave unfixed becomes an inline comment on its file and
-line. You will be asked for them as structured output.
+A finding is yours to fix when the code is in the diff, including code the
+change moved or split out of an older file. When the fix needs a test, write
+the test; when the code cannot be tested, give it a seam (take the `db` or the
+clock as an argument) and then test it. Leave a finding only when fixing it
+needs a human decision: a product question, a trade-off, or a change outside
+this pull request's scope. Name that decision in the finding.
 
-Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md:
+Every finding you leave becomes an inline comment on its file and line. You
+will be asked for them as structured output. That comment is the finding's
+only home: the verdict counts the left findings and does not repeat them.
+
+Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md.
+Keep it to what a human scans in thirty seconds:
 
     ## Standards: PASS | CHANGES REQUESTED
-    One line of reasoning, then the findings, worst first: each one fixed
-    (its commit) or left (its file and line), citing the rule by heading.
+    One line of reasoning. Then one line per fix: the rule's heading and its
+    commit. Then `N left as inline comments.`
 
     ## Spec: PASS | CHANGES REQUESTED
-    One line of reasoning, then the findings, fixed or left.
+    One line of reasoning. Then one line per fix, and the count left inline.
 
     ## Rules this review wanted and could not find
-    Anything you wanted to fail the change for that no standard covers.
-    The retro reads this list.
+    One line per rule you wanted to fail the change for that no standard or
+    check covers. The retro reads this list.
 
 When the change shows in the UI, save screenshots as PNGs in /tmp/evidence/.
 Reference each in the verdict by its absolute path, e.g.

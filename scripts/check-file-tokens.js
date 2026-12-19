@@ -53,6 +53,10 @@ How to split:
 - Scripts and seed data: move large data literals into their own files and
   import them.
 
+What you split out is new code. It passes lint without joining the exemption
+lists in .oxlintrc.json (they only shrink), and a module you extract takes the
+\`db\` as an argument and ships tests in its tests/ folder.
+
 When you are done, run \`npm run check\` and commit again.`);
   process.exit(1);
 }

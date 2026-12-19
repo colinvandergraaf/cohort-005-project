@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { noteDraftStatus } from "../index";
+import { noteBodySchema, noteDraftStatus } from "../index";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 
 describe("noteDraftStatus", () => {
@@ -55,5 +55,25 @@ describe("noteDraftStatus", () => {
     const status = noteDraftStatus("a".repeat(MAX_NOTE_LENGTH + 1), null);
     expect(status.tooLong).toBe(true);
     expect(status.canSave).toBe(false);
+  });
+});
+
+describe("noteBodySchema", () => {
+  it("trims the body it accepts", () => {
+    expect(noteBodySchema.parse("  Remember this \n")).toBe("Remember this");
+  });
+
+  it("rejects a whitespace-only body", () => {
+    const result = noteBodySchema.safeParse("   ");
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toBe(
+      "Write something before saving your note."
+    );
+  });
+
+  it("rejects a body over the limit", () => {
+    const result = noteBodySchema.safeParse("a".repeat(MAX_NOTE_LENGTH + 1));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toMatch(/so it was not saved/);
   });
 });

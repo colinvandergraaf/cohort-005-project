@@ -1,4 +1,5 @@
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
+import { noteBody } from "./note-body";
 
 export type NoteDraftStatus = {
   /** Characters the server will store: it trims the body before saving. */
@@ -24,6 +25,6 @@ export function draftStatus(
     max: MAX_NOTE_LENGTH,
     tooLong,
     unsaved,
-    canSave: unsaved && length > 0 && !tooLong,
+    canSave: unsaved && noteBody.safeParse(draft).success,
   };
 }

@@ -162,6 +162,30 @@ jobs:
         if: steps.batch.outputs.numbers != '[]'
         run: npm install -g @anthropic-ai/claude-code
 
+      # The explorer screenshots the issues it can see in the UI. Installed
+      # here, it spends no turns installing it. See docs/agents/agent-browser.md.
+      # Bump the version in both the cache key and the install together.
+      - name: Cache agent-browser's Chrome
+        if: steps.batch.outputs.numbers != '[]'
+        uses: actions/cache@v4
+        with:
+          path: ~/.agent-browser/browsers
+          key: agent-browser-0.45.1-${{ runner.os }}
+
+      - name: Install agent-browser
+        if: steps.batch.outputs.numbers != '[]'
+        run: |
+          npm install -g agent-browser@0.45.1
+          agent-browser install
+
+      - name: Migrate and seed the database
+        # The dev server the explorer drives needs a database, and the
+        # screenshots are only as good as the seeded data in it.
+        if: steps.batch.outputs.numbers != '[]'
+        run: |
+          npm run db:migrate
+          npm run db:seed
+
       - name: Explore
         if: steps.batch.outputs.numbers != '[]'
         env:

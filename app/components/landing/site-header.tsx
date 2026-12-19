@@ -1,26 +1,7 @@
 import { Link } from "react-router";
-import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "~/components/ui/button";
-
-function useDarkMode() {
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-  }, []);
-
-  function toggle() {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("cadence-theme", next ? "dark" : "light");
-    } catch {}
-  }
-
-  return { isDark, toggle };
-}
+import { useDarkMode } from "~/hooks/use-dark-mode";
 
 const navLink =
   "whitespace-nowrap text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";

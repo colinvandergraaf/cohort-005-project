@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, User } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { CourseImage } from "~/components/course-image";
 import type { LandingCourse } from "~/modules/landing/index.server";
+import { plural } from "~/lib/plural";
 
 export function NewestCourses({ courses }: { courses: LandingCourse[] }) {
   if (courses.length === 0) return null;
@@ -61,7 +62,7 @@ function CourseTile({ course }: { course: LandingCourse }) {
           </span>
           <span className="flex items-center gap-1.5">
             <BookOpen className="size-3.5" />
-            {course.lessonCount} lessons
+            {plural(course.lessonCount, "lesson")}
           </span>
         </div>
       </div>

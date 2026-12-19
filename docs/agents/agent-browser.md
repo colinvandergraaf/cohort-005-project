@@ -40,6 +40,36 @@ agent-browser errors
 agent-browser console
 ```
 
+## Sign in as a seeded user
+
+Most pages need a signed-in user. Post the user's id to `/api/switch-user` from
+inside the page, so the session cookie lands in the browser:
+
+```bash
+agent-browser open http://localhost:5173/
+agent-browser eval 'fetch("/api/switch-user",{method:"POST",body:new URLSearchParams({userId:"5"})}).then(r=>r.status)'
+agent-browser open http://localhost:5173/courses/introduction-to-typescript/lessons/1
+```
+
+`npm run db:seed` gives these users:
+
+| id  | user        | role       | enrolled in                                                    |
+| --- | ----------- | ---------- | -------------------------------------------------------------- |
+| 1   | Alex Rivera | admin      |                                                                |
+| 2   | Sarah Chen  | instructor | teaches `introduction-to-typescript`                           |
+| 5   | Emma Wilson | student    | `introduction-to-typescript`, `building-rest-apis-with-nodejs` |
+| 6   | James Park  | student    | `introduction-to-typescript`                                   |
+
+For anyone else, ask the database:
+`sqlite3 data.db "select u.id, u.role, c.slug from enrollments e join users u on u.id = e.user_id join courses c on c.id = e.course_id limit 20"`.
+
+The DevUI panel floats over the bottom of every page. Before a screenshot,
+remove it:
+
+```bash
+agent-browser eval 'document.querySelectorAll("div.fixed").forEach(d=>{if(d.textContent.includes("DevUI"))d.remove()})'
+```
+
 The commands worth knowing: `open`, `click`, `fill`,
 `find <role|text|label|placeholder> …`, `wait`, `get text|html|attr|count|url`,
 `is visible|enabled|checked`, `eval`, `snapshot` (the accessibility tree, with

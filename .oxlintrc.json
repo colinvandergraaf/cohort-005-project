@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y", "import", "vitest"],
-  "jsPlugins": ["./lint-rules/sql-raw.js"],
+  "jsPlugins": ["./lint-rules/sql-raw.js", "./lint-rules/input.js"],
   "categories": {
     "correctness": "error"
   },
@@ -86,7 +86,8 @@
     "import/no-default-export": "error",
     "vitest/no-disabled-tests": "error",
     "vitest/no-focused-tests": "error",
-    "sql/no-dynamic-raw": "error"
+    "sql/no-dynamic-raw": "error",
+    "input/no-number-coercion": "error"
   },
   "overrides": [
     {
@@ -106,6 +107,13 @@
       "files": ["**/*.test.ts", "**/*.test.tsx"],
       "rules": {
         "max-lines-per-function": "off"
+      }
+    },
+    // A module returns or throws; the caller decides what to log.
+    {
+      "files": ["app/modules/**"],
+      "rules": {
+        "no-console": "error"
       }
     },
     {
@@ -238,6 +246,20 @@
       ],
       "rules": {
         "max-depth": "off"
+      }
+    },
+    // Routes that coerce request input with Number(). Remove each entry once
+    // its params and form data go through a zod schema.
+    {
+      "files": [
+        "app/routes/courses.$slug.$moduleId.tsx",
+        "app/routes/courses.$slug.lessons.$lessonId.tsx",
+        "app/routes/instructor.$courseId.lessons.$lessonId.quiz.tsx",
+        "app/routes/instructor.$courseId.lessons.$lessonId.tsx",
+        "app/routes/instructor.$courseId.modules.$moduleId.tsx"
+      ],
+      "rules": {
+        "input/no-number-coercion": "off"
       }
     }
   ]
